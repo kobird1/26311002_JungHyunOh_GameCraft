@@ -1,4 +1,5 @@
 #include "Animator.h"
+#include "GameObject.h"
 #include <cmath>
 
 Animator::~Animator()
@@ -24,16 +25,19 @@ int Animator::Destroy()
 
 int Animator::Update(long long animElapsed)
 {
-    m_AnimElapsed += animElapsed;
-    if (m_AnimElapsed >= m_Flipbook.interval)
-    {
-        m_AnimElapsed -= m_Flipbook.interval;
+    if (m_IsPaused)
+        return 0;
 
-        if (m_Flipbook.rooping || m_AnimIndex < m_Flipbook.frameCount - 1)
-            m_AnimIndex = (m_AnimIndex + 1) % m_Flipbook.frameCount;
+    m_AnimElapsed += animElapsed;
+    while (m_AnimElapsed >= m_Flipbook.interval)
+    {
+        if (!m_Flipbook.rooping && m_AnimIndex == m_Flipbook.frameCount - 1)
+            break;
+
+        m_AnimElapsed -= m_Flipbook.interval;
+        m_AnimIndex = (m_AnimIndex + 1) % m_Flipbook.frameCount;
     }
 
-    
     const int left = (m_Flipbook.startFrame + m_AnimIndex) * m_FrameWidth;
     const int top  =  m_Flipbook.row * m_FrameHeight;
 
@@ -70,13 +74,31 @@ void Animator::SetAnimation(const Animation& flipbook)
 
 bool Animator::IsFinished() const
 {
-    return m_AnimIndex == m_Flipbook.frameCount - 1;
+    return !m_Flipbook.rooping
+        && m_AnimIndex   == m_Flipbook.frameCount - 1
+        && m_AnimElapsed >= m_Flipbook.interval;
+}
+
+void Animator::StopAnimation(bool isPaused)
+{
+    m_IsPaused = isPaused;
+}
+
+bool Animator::IsCurrentFrame(int index) const
+{
+    return m_AnimIndex == index;
+}
+
+bool Animator::IsFrameEntered(int index, long long deltaTime) const
+{
+    return m_AnimIndex == index && m_AnimElapsed < deltaTime;
 }
 
 bool Animation::operator==(const Animation& other) const
 {
-    return startFrame == other.startFrame &&
-           frameCount == other.frameCount &&
-           interval   == other.interval   &&
-           row        == other.row;
+    return startFrame == other.startFrame
+        && frameCount == other.frameCount
+        && interval   == other.interval
+        && rooping    == other.rooping
+        && row        == other.row;
 }

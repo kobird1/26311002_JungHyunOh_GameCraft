@@ -3,7 +3,6 @@
 #include "GameObject.h"
 #include "Animator.h"
 #include <memory>
-#include "Projectile.h"
 
 class Weapon : public GameObject
 {
@@ -16,22 +15,21 @@ public:
 	int Render(const VEC2& viewOffset) override;
 
 	void Attack();
-	std::unique_ptr<Projectile> TakeProjectile();
+	void CancelAttack();
 
 protected:
-	Animator	 m_Animator {};
-	int			 m_Width    { 48 };
-	int			 m_Height   { 48 };
+	Animator*    m_Animator      { AddComponent<Animator>() };
+	int			 m_Width         { 48 };
+	int			 m_Height        { 48 };
 
 	const VEC2&	 m_ParentPivot;
 	const VEC3i& m_MousePos;
 
-	VEC2 m_AimDirection   {};
-	float m_CoolTime      { 2.0f };
-	float m_CoolRemaining {};
-	bool m_IsAttacking    {};
+	VEC2         m_AimDirection  {};
+	float        m_CoolTime      { 2.0f };
+	float        m_CoolRemaining {};
+	bool         m_IsAttacking   {};
 
-	std::vector<Animation>      m_Flipbooks;
-	std::unique_ptr<Projectile> m_Arrow;
+	vector<Animation> m_Flipbooks;
 };
 

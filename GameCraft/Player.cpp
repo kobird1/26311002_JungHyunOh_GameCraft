@@ -1,16 +1,17 @@
 #include "Player.h"
 #include "App.h"
 #include "GameInput.h"
+#include "GameSound.h"
 #include <cmath>
 
 int Player::Init()
 {
-    m_Animator.Init("resource/texture/Player.png", m_Width, m_Height);
-    m_Transform.position = { 550, 250 };
+    m_Animator->Init("resource/texture/Player.png", m_Width, m_Height);
+    AddComponent<Collider>()->bounds = { -36, -36, 36, 36 };
+    m_Transform.position = { 460.0f, 580.0f };
     m_Transform.scale    = { 3, 3 };
-    m_Collider           = { -36, -36, 36, 36 };
     m_MoveSpeed          = 120;
-    m_MaxHp              = 100;
+    m_MaxHp              = 3;
     m_Hp                 = m_MaxHp;
 
     m_Flipbooks.push_back(Animation{ 0,  4, 200 });                 //´ë±â + Á¤¸é
@@ -23,7 +24,7 @@ int Player::Init()
     m_Flipbooks.push_back(Animation{ 34, 6, 200 });                 //°È±â + µÞ¸é
     m_Flipbooks.push_back(Animation{ 40, 4, 200, false });          //»ç¸Á
 
-    m_Animator.SetAnimation(m_Flipbooks[m_State + m_Direction]);
+    m_Animator->SetAnimation(m_Flipbooks[m_State + m_Direction]);
 
     m_MousePos = GetGameInput()->MousePosition();
     m_Weapon   = std::make_unique<Weapon>(m_Transform.position, m_MousePos);
@@ -34,7 +35,6 @@ int Player::Init()
 int Player::Destroy()
 {
     m_Weapon.reset();
-    m_Animator.Destroy();
     m_Flipbooks.clear();
 
     return 0;
@@ -49,8 +49,12 @@ int Player::Update()
         m_State     = State::DEAD;
         m_Direction = Direction::FRONT;
 
-        m_Animator.SetAnimation(m_Flipbooks[m_State + m_Direction]);
-        m_Animator.Update(deltaTime);
+        m_Animator->SetAnimation(m_Flipbooks[m_State + m_Direction]);
+        m_Animator->Update(deltaTime);
+
+        if (m_Animator->IsFinished())
+            m_IsActive = false;
+
         return 0;
     }
 
@@ -68,11 +72,20 @@ int Player::Update()
             m_Direction = (dy > 0.0f) ? Direction::FRONT : Direction::BACK;
     }
 
-    m_Animator.SetAnimation(m_Flipbooks[m_State + m_Direction]);
-    m_Animator.Update(deltaTime);
+    m_Animator->SetAnimation(m_Flipbooks[m_State + m_Direction]);
+    m_Animator->Update(deltaTime);
+
+    if (m_State == State::WALK
+    && (m_Animator->IsFrameEntered(1, deltaTime) || m_Animator->IsFrameEntered(4, deltaTime)))
+    {
+        GetGameSound()->Play("Footstep", false);
+    }
 
     if (nullptr != m_Weapon)
     {
+        if (State::WALK == m_State)
+            m_Weapon->CancelAttack();
+
         m_Weapon->Update();
 
         if (State::IDLE == m_State)
@@ -86,7 +99,7 @@ int Player::Render(const VEC2& viewOffset)
 {
     if (!IsAlive())
     {
-        m_Animator.Render(m_Transform, viewOffset);
+        m_Animator->Render(m_Transform, viewOffset);
         return 0;
     }
 
@@ -94,7 +107,7 @@ int Player::Render(const VEC2& viewOffset)
         m_Weapon->Render(viewOffset);
     
     
-    m_Animator.Render(m_Transform, viewOffset);
+    m_Animator->Render(m_Transform, viewOffset);
 
     if (nullptr != m_Weapon && Direction::BACK != m_Direction)
         m_Weapon->Render(viewOffset);

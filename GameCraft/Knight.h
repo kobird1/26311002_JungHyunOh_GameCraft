@@ -16,6 +16,6 @@ protected:
 	void Attack(Character* other) override;
 
 protected:
-	int		  m_Width  { 48 };
-	int		  m_Height { 32 };
+	int m_Width  { 48 };
+	int	m_Height { 32 };
 };

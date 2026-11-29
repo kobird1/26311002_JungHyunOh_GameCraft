@@ -1,13 +1,13 @@
 #pragma once
 
 #include "Character.h"
+#include "App.h"
 
 class Projectile : public Character
 {
 public:
 	Projectile(VEC2 dir, float speed);
 
-	int Init() override;
 	int Update() override;
 	int Render(const VEC2& viewOffset) override;
 

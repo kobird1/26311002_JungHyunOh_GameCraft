@@ -2,9 +2,11 @@
 
 #include "glc2d.h"
 #include <string>
-#include "GameObject.h"
+#include "Component.h"
 
 using std::string;
+
+struct Transform;
 
 struct Animation
 {
@@ -17,10 +19,10 @@ struct Animation
 	bool operator==(const Animation& other) const;
 };
 
-class Animator
+class Animator : public Component
 {
 public:
-	~Animator();
+	~Animator() override;
 
 	int Init(string fileName, int frameWidth, int frameHeight);
 	int Destroy();
@@ -29,6 +31,9 @@ public:
 
 	void SetAnimation(const Animation& flipbook);
 	bool IsFinished() const;
+	void StopAnimation(bool isPaused);
+	bool IsCurrentFrame(int index) const;
+	bool IsFrameEntered(int index, long long deltaTime) const;
 
 protected:
 	int		  m_Texture	    { -1 };
@@ -39,4 +44,6 @@ protected:
 
 	int		  m_FrameWidth  {};
 	int		  m_FrameHeight {};
+	
+	bool      m_IsPaused    {};
 };

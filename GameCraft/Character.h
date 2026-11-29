@@ -2,11 +2,11 @@
 
 #include "GameObject.h"
 #include "Animator.h"
+#include "ICollidable.h"
+#include "Collider.h"
 #include <vector>
 
-using std::vector;
-
-class Character : public GameObject
+class Character : public GameObject, public ICollidable
 {
 public:
 	void TakeDamage(int damage);
@@ -14,18 +14,17 @@ public:
 
 	void Move(const VEC2& moveDirection, long long deltaTime);
 	bool IsAlive() const;
-	RECT GetCollider() const;
+
+	int GetHp() const { return m_Hp; }
 
 protected:
-	Animator		  m_Animator  {};
+	Animator*         m_Animator  { AddComponent<Animator>() };
 	vector<Animation> m_Flipbooks {};
 
-	int  m_Hp	     {};
-	int  m_MaxHp	 {};
-	int  m_Damage	 {};
+	int   m_Hp	      {};
+	int   m_MaxHp	  {};
+	int   m_Damage	  {};
 
-	RECT m_Collider  {};
-
-	int  m_MoveSpeed {};
+	float m_MoveSpeed {};
 };
 

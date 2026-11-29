@@ -46,20 +46,13 @@ void Camera::ClearObjects()
 	m_RenderList.clear();
 }
 
-void Camera::RemoveObject(int layer, GameObject* gameObject)
+void Camera::RemoveObject(GameObject* gameObject)
 {
-	const auto range = m_RenderList.equal_range(layer);
-
-	for (auto it = range.first; it != range.second;)
+	for (auto it = m_RenderList.begin(); it != m_RenderList.end();)
 	{
 		if (it->second == gameObject)
-		{
 			it = m_RenderList.erase(it);
-		}
 		else
-		{
 			++it;
-		}
 	}
-
 }

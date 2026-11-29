@@ -14,7 +14,7 @@ public:
 
 	void AddObject(int layer, GameObject* gameObject);
 	void ClearObjects();
-	void RemoveObject(int layer, GameObject* gameObject);
+	void RemoveObject(GameObject* gameObject);
 
 protected:
 	VEC2 m_CameraSize {};

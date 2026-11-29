@@ -26,16 +26,21 @@ public:
 	void UpdateBehavior(long long deltaTime);
 	void SetPlayer(Character* player);
 
+	void OnTrigger(GameObject* other) override;
+
 protected:
 	void Movement(long long deltaTime);
 	bool IsPlayerInAttackRange(float range) const;
+	virtual void BeginAttack(Character* target);
+	virtual bool UpdateAttack(long long deltaTime, Character* target);
+	void EndAttack();
 
 protected:
 	MonsterState	    m_State  { MONSTER_IDLE };
 	MonsterDirection m_Direction { MONSTER_LEFT };
 
 	const VEC2& m_PlayerPos;
-	Character* m_Player;
+	Character*  m_Player {};
 
 	float m_AttackRange			{};
 	float m_AttackCoolTime		{};
